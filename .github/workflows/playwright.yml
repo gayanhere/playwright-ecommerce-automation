@@ -1,0 +1,44 @@
+# The name shown in the "Actions" tab on GitHub
+name: Playwright Tests
+
+# WHEN should this run?
+on:
+  push:                # every time you push code to GitHub
+  workflow_dispatch:   # also add a "Run workflow" button on GitHub
+
+# WHAT should it do?
+jobs:
+  test:                       # a name we chose for this job
+    runs-on: ubuntu-latest    # GitHub gives us a fresh Linux computer to run on
+
+    steps:                    # the steps, run top to bottom
+
+      # 1. Download your code onto that computer
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      # 2. Install Node.js (Playwright needs it)
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      # 3. Install your packages from package.json (like npm install)
+      - name: Install packages
+        run: npm ci
+
+      # 4. Download the browsers (Chromium, Firefox, WebKit)
+      - name: Install browsers
+        run: npx playwright install --with-deps
+
+      # 5. Run your tests, exactly like you do in your terminal
+      - name: Run tests
+        run: npx playwright test
+
+      # 6. Save the HTML report so you can download it afterwards
+      - name: Save report
+        if: always()          # do this even if tests failed
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
