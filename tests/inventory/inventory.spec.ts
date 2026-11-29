@@ -94,6 +94,19 @@ await expect(page).toHaveURL(/inventory-item\.html/)
 
 })
 
+test ("Verify remove from cart", async ({page}) =>{
+
+    const inventory = new InventoryPage(page);
+
+    await inventory.addToCart('Sauce Labs Backpack');
+    await expect (inventory.shoppingCartBadge).toHaveText('1');
+
+    await inventory.removeFromCart('Sauce Labs Backpack');
+    await expect(inventory.shoppingCartBadge).toBeHidden();
+
+
+
+})
 
 
 
