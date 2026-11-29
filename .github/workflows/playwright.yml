@@ -1,44 +1,109 @@
-# The name shown in the "Actions" tab on GitHub
-name: Playwright Tests
+# ============================================================
+# CI = "Continuous Integration"
+# This file runs QUICK checks every time you push code.
+# ============================================================
 
-# WHEN should this run?
+# The name you'll see in GitHub's "Actions" tab
+name: CI
+
+
+# ------------------------------------------------------------
+# WHEN does this run?
+# ------------------------------------------------------------
 on:
-  push:                # every time you push code to GitHub
-  workflow_dispatch:   # also add a "Run workflow" button on GitHub
+  push:          # every time you push code to GitHub
 
-# WHAT should it do?
+
+# ------------------------------------------------------------
+# WHAT does it do?
+# "jobs" = a list of jobs.
+# Each job runs on its OWN fresh computer.
+# Jobs run at the SAME TIME (side by side), so it's faster.
+# ------------------------------------------------------------
 jobs:
-  test:                       # a name we chose for this job
-    runs-on: ubuntu-latest    # GitHub gives us a fresh Linux computer to run on
 
-    steps:                    # the steps, run top to bottom
 
-      # 1. Download your code onto that computer
+  # ==========================================================
+  # JOB 1: Check that the TypeScript code has no type errors
+  # (the same as running "npx tsc --noEmit" on your PC)
+  # ==========================================================
+  typecheck:
+
+    # Use a fresh Linux computer from GitHub (free)
+    runs-on: ubuntu-latest
+
+    # The steps run from top to bottom, one after another
+    steps:
+
+      # STEP 1: Copy your code from GitHub onto this computer
+      # (the computer starts completely empty)
       - name: Get the code
         uses: actions/checkout@v4
 
-      # 2. Install Node.js (Playwright needs it)
+      # STEP 2: Install Node.js, because Playwright and TypeScript need it
+      # "lts" means the stable, recommended version
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
           node-version: lts/*
 
-      # 3. Install your packages from package.json (like npm install)
+      # STEP 3: Install all packages listed in package.json
+      # (Playwright, TypeScript, etc.)
+      # "npm ci" is like "npm install", but uses the EXACT
+      # versions from package-lock.json, so it matches your PC
       - name: Install packages
         run: npm ci
 
-      # 4. Download the browsers (Chromium, Firefox, WebKit)
+      # STEP 4: Check the types
+      # If there's a type error, this step fails and shows a red ❌
+      - name: Check types
+        run: npx tsc --noEmit
+
+
+  # ==========================================================
+  # JOB 2: Run only the important tests tagged with @smoke
+  # (the same as running: npx playwright test --grep "@smoke")
+  # ==========================================================
+  smoke-tests:
+
+    # This job gets its OWN fresh computer too.
+    # It does NOT share anything with Job 1, so we have to
+    # get the code and install everything again.
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # STEP 1: Copy your code onto this computer
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      # STEP 2: Install Node.js
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      # STEP 3: Install your packages
+      - name: Install packages
+        run: npm ci
+
+      # STEP 4: Download the browsers (Chromium, Firefox, WebKit)
+      # "--with-deps" also installs extra Linux files the browsers need
       - name: Install browsers
         run: npx playwright install --with-deps
 
-      # 5. Run your tests, exactly like you do in your terminal
-      - name: Run tests
-        run: npx playwright test
+      # STEP 5: Run ONLY the tests tagged @smoke
+      # "--grep" is a filter: only run tests that match "@smoke"
+      - name: Run smoke tests
+        run: npx playwright test --grep "@smoke"
 
-      # 6. Save the HTML report so you can download it afterwards
+      # STEP 6: Save the HTML report so you can download it later
+      # The computer is deleted after the job, so we must save it now.
+      # "if: always()" = save it even when tests FAIL
+      # (that's when you need the report most!)
       - name: Save report
-        if: always()          # do this even if tests failed
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: smoke-report          # the name of the download on GitHub
+          path: playwright-report/    # the folder to save

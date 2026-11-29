@@ -20,7 +20,7 @@ await inventory.openProduct('Sauce Labs Backpack');
 
 })
 
-test("verify item name", async({page}) =>{
+test("verify item name", { tag: '@smoke' },async({page}) =>{
 
 const item = new SingleItemPage(page);
 

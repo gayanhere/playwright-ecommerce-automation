@@ -14,7 +14,7 @@ await expect (loginPage.errorMessage).toContainText('locked out');
 
 });
 
-test("valid credentials login", async ({page}) => {
+test("valid credentials login", { tag: '@smoke' }, async ({page}) => {
 
 const login = new LoginPage(page);
 await login.goto();

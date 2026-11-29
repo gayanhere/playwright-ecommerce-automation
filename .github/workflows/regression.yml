@@ -1,0 +1,72 @@
+# ============================================================
+# REGRESSION = run ALL the tests, to make sure nothing broke.
+# This takes longer, so we DON'T run it on every push.
+# Instead it runs once a day, or when you click a button.
+# ============================================================
+
+# The name you'll see in GitHub's "Actions" tab
+name: Full Regression
+
+
+# ------------------------------------------------------------
+# WHEN does this run?
+# ------------------------------------------------------------
+on:
+
+  # Adds a "Run workflow" button on GitHub,
+  # so you can start it yourself any time
+  workflow_dispatch:
+
+  # Runs automatically on a timer
+  schedule:
+    # This is "cron" timing. The 5 parts mean:
+    #   minute  hour  day-of-month  month  day-of-week
+    #     30     0         *          *         *
+    # = at 00:30 every day (UTC time)
+    # = 6:00 AM every day in Sri Lanka
+    # A "*" means "every"
+    - cron: '30 0 * * *'
+
+
+# ------------------------------------------------------------
+# WHAT does it do?
+# Just one job this time: run every test.
+# ------------------------------------------------------------
+jobs:
+
+  all-tests:
+
+    # Use a fresh Linux computer from GitHub
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # STEP 1: Copy your code onto this computer
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      # STEP 2: Install Node.js
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      # STEP 3: Install your packages
+      - name: Install packages
+        run: npm ci
+
+      # STEP 4: Download the browsers
+      - name: Install browsers
+        run: npx playwright install --with-deps
+
+      # STEP 5: Run ALL tests (no --grep filter this time)
+      - name: Run all tests
+        run: npx playwright test
+
+      # STEP 6: Save the HTML report, even if tests fail
+      - name: Save report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-report
+          path: playwright-report/

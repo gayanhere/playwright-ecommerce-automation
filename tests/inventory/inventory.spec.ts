@@ -35,7 +35,7 @@ await expect(inventory.cartIcon).toBeVisible();
 
 })
 
-test ("Verify sort functionality", async ({page}) =>{
+test ("Verify sort functionality",{ tag: '@smoke' }, async ({page}) =>{
 const inventory = new InventoryPage(page);
 
 await inventory.sortBy('lohi');
