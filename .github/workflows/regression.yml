@@ -62,7 +62,9 @@ jobs:
       # STEP 5: Run ALL tests (no --grep filter this time)
       - name: Run all tests
         run: npx playwright test
-
+        env:
+          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
       # STEP 6: Save the HTML report, even if tests fail
       - name: Save report
         if: always()

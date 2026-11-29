@@ -96,6 +96,9 @@ jobs:
       # "--grep" is a filter: only run tests that match "@smoke"
       - name: Run smoke tests
         run: npx playwright test --grep "@smoke"
+        env:
+          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
 
       # STEP 6: Save the HTML report so you can download it later
       # The computer is deleted after the job, so we must save it now.
